@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>neon-through-glass — ガラス越しに、光で書く。</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="brandDot"></span>
+        <h1>neon-through-glass</h1>
+        <span class="tagline">ガラス越しに、光で書く。</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="randomBtn" class="btn-secondary">ランダムで点ける</button>
+        <button type="button" id="exportBtn" class="btn-primary">PNGで書き出す</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-pane" aria-label="プレビュー">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="glCanvas"></canvas>
+          <div class="empty-hint" id="emptyHint" hidden>
+            まずは文字を打ってみてください。看板は勝手に光り出します。
+          </div>
+        </div>
+        <div class="stage-footer">
+          <span class="hint-text">ガラス板はドラッグで自由に動かせます</span>
+          <button type="button" id="resetGlassBtn" class="btn-ghost">ガラスを中央へ戻す</button>
+        </div>
+      </section>
+
+      <aside class="controls-pane" aria-label="コントロール">
+        <div class="control-group">
+          <label for="signText" class="group-label">看板の文字（改行で複数行）</label>
+          <textarea
+            id="signText"
+            rows="3"
+            placeholder="ここに文字を入れて"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <span class="group-label">今夜の看板</span>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <div class="control-group sliders">
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="frostRange">ガラスの曇り具合</label>
+              <span class="slider-val" id="frostVal"></span>
+            </div>
+            <input type="range" id="frostRange" min="0" max="1" step="0.01" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="refractionRange">光の屈折</label>
+              <span class="slider-val" id="refractionVal"></span>
+            </div>
+            <input type="range" id="refractionRange" min="0" max="2" step="0.02" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="bloomRange">光のにじみ</label>
+              <span class="slider-val" id="bloomVal"></span>
+            </div>
+            <input type="range" id="bloomRange" min="0.2" max="1.8" step="0.02" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="tubeRange">管の太さ</label>
+              <span class="slider-val" id="tubeVal"></span>
+            </div>
+            <input type="range" id="tubeRange" min="0.5" max="2.0" step="0.05" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="flickerRange">ちらつき（フリッカー）</label>
+              <span class="slider-val" id="flickerVal"></span>
+            </div>
+            <input type="range" id="flickerRange" min="0" max="1" step="0.02" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="glassScaleRange">ガラスの大きさ</label>
+              <span class="slider-val" id="glassScaleVal"></span>
+            </div>
+            <input type="range" id="glassScaleRange" min="0.35" max="0.92" step="0.01" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="sizeSelect" class="group-label">書き出しサイズ</label>
+          <select id="sizeSelect"></select>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
