@@ -27,8 +27,20 @@ const state = {
 };
 
 const glCanvas = document.getElementById('glCanvas');
+const canvasFrame = document.getElementById('canvasFrame');
 const stageCanvas = document.createElement('canvas');
-const renderer = new GlassRenderer(glCanvas);
+
+let renderer = null;
+try {
+  renderer = new GlassRenderer(glCanvas);
+} catch {
+  glCanvas.hidden = true;
+  const fallback = document.createElement('div');
+  fallback.className = 'webgl-fallback';
+  fallback.innerHTML =
+    '<strong>このブラウザは WebGL2 に未対応です</strong><p>最新の Chrome / Edge / Firefox / Safari などの対応ブラウザで開いてお試しください。</p>';
+  canvasFrame.appendChild(fallback);
+}
 
 const els = {
   brandDot: document.getElementById('brandDot'),
@@ -43,6 +55,8 @@ const els = {
   frostVal: document.getElementById('frostVal'),
   refractionRange: document.getElementById('refractionRange'),
   refractionVal: document.getElementById('refractionVal'),
+  chromaticRange: document.getElementById('chromaticRange'),
+  chromaticVal: document.getElementById('chromaticVal'),
   bloomRange: document.getElementById('bloomRange'),
   bloomVal: document.getElementById('bloomVal'),
   tubeRange: document.getElementById('tubeRange'),
@@ -85,16 +99,20 @@ function syncCanvasResolution() {
   updateGlassDimensions();
 }
 
-function applyPreset(preset, replaceText = false) {
+function applyPreset(preset, forceReplaceText = false) {
   state.presetId = preset.id;
   state.primary = preset.primary;
   state.accent = preset.accent;
   state.bgTop = preset.bgTop;
   state.bgBottom = preset.bgBottom;
   state.isLight = preset.isLight;
-  if (replaceText || !state.text.trim()) {
+
+  const isDefaultOrEmpty =
+    !state.text.trim() || PRESETS.some((p) => p.defaultText === state.text);
+  if (forceReplaceText || isDefaultOrEmpty) {
     state.text = preset.defaultText;
     els.signText.value = state.text;
+    els.emptyHint.hidden = state.text.trim().length > 0;
   }
 
   document.documentElement.style.setProperty('--accent', preset.primary);
@@ -114,6 +132,9 @@ function syncUiFromState() {
 
   els.refractionRange.value = String(state.refraction);
   els.refractionVal.textContent = state.refraction.toFixed(2);
+
+  els.chromaticRange.value = String(state.chromatic);
+  els.chromaticVal.textContent = `${Math.round(state.chromatic * 100)}%`;
 
   els.bloomRange.value = String(state.bloom);
   els.bloomVal.textContent = state.bloom.toFixed(2);
@@ -179,6 +200,9 @@ function bindEvents() {
   bindSlider(els.refractionRange, 'refraction', () => {
     els.refractionVal.textContent = state.refraction.toFixed(2);
   });
+  bindSlider(els.chromaticRange, 'chromatic', () => {
+    els.chromaticVal.textContent = `${Math.round(state.chromatic * 100)}%`;
+  });
   bindSlider(els.bloomRange, 'bloom', () => {
     els.bloomVal.textContent = state.bloom.toFixed(2);
   });
@@ -206,6 +230,7 @@ function bindEvents() {
     const pick = PRESETS[Math.floor(Math.random() * PRESETS.length)];
     state.frost = Number((0.12 + Math.random() * 0.38).toFixed(2));
     state.refraction = Number((0.75 + Math.random() * 0.85).toFixed(2));
+    state.chromatic = Number((0.35 + Math.random() * 0.65).toFixed(2));
     state.bloom = Number((0.75 + Math.random() * 0.7).toFixed(2));
     state.flicker = Number((Math.random() * 0.45).toFixed(2));
     applyPreset(pick, false);
@@ -250,6 +275,7 @@ function bindEvents() {
 }
 
 function exportPng() {
+  if (!renderer) return;
   const { width, height, id } = getExportSize();
   const prevW = glCanvas.width;
   const prevH = glCanvas.height;
@@ -281,6 +307,10 @@ function exportPng() {
 }
 
 function startLoop() {
+  if (!renderer) {
+    els.exportBtn.disabled = true;
+    return;
+  }
   const start = performance.now();
   const frame = (now) => {
     const elapsedSec = (now - start) / 1000;

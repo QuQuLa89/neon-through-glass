@@ -180,6 +180,23 @@ button:active {
   white-space: nowrap;
 }
 
+.webgl-fallback {
+  padding: 2rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 110, 140, 0.35);
+  background: rgba(25, 12, 24, 0.85);
+  color: var(--text);
+  text-align: center;
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.webgl-fallback p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
 .stage-footer {
   display: flex;
   align-items: center;
